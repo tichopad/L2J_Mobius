@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: l2jmobiusinterlude
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
+      - ./dist/db_installer/sql:/docker-entrypoint-initdb.d/sql
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  login:
+    build: .
+    working_dir: /app/dist/login
+    command: ["./docker-entrypoint.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "2106:2106"
+
+  game:
+    build: .
+    working_dir: /app/dist/game
+    command: ["./docker-entrypoint.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+      login:
+        condition: service_started
+    ports:
+      - "7777:7777"
+    environment:
+      - HOST_IP=${HOST_IP:-127.0.0.1}
+
+  adminer:
+    image: adminer:4.8.1
+    ports:
+      - "8080:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=db
+    volumes:
+      - ./adminer-autologin.php:/var/www/html/plugins-enabled/autologin.php
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db_data:

@@ -57,13 +57,14 @@ public class ScriptExecutor
 	
 	public ScriptExecutor()
 	{
-		// The Java version is hardcoded to "1.8" for both the source and target options in the compiler settings.
+		// The Java version is hardcoded to "21" for both the source and target options in the compiler settings.
 		// This decision is primarily driven by compatibility considerations with the scripting environment.
-		addOptionIfNotNull(OPTIONS, "1.8", "-source");
+		addOptionIfNotNull(OPTIONS, "21", "-source");
 		addOptionIfNotNull(OPTIONS, "data/scripts", "-sourcepath");
 		addOptionIfNotNull(OPTIONS, "source,lines,vars", "-g:");
 		OPTIONS.add("-target");
-		OPTIONS.add("1.8");
+		OPTIONS.add("21");
+		OPTIONS.add("--enable-preview");
 	}
 	
 	private boolean addOptionIfNotNull(List<String> list, String nullChecked, String before)
